@@ -29,7 +29,7 @@
     border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:10px 14px 12px;max-width:640px;margin:0 auto;pointer-events:auto}
   #flagRow{display:flex;align-items:center;justify-content:center;gap:12px}
   #flagEmoji{font-size:52px;line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
-  #flagImg{width:92px;height:62px;object-fit:cover;border-radius:10px;border:2px solid rgba(255,255,255,.75);
+  #flagImg{width:92px;height:62px;object-fit:contain;padding:2px;border-radius:10px;border:2px solid rgba(255,255,255,.75);
     box-shadow:0 6px 16px rgba(0,0,0,.5);flex-shrink:0;background:#fff}
   .inlineFlag{height:17px;width:auto;border-radius:3px;vertical-align:-3px;margin-right:5px;border:1px solid rgba(255,255,255,.6)}
   #countryName{font-size:26px;font-weight:900;letter-spacing:1px;text-transform:uppercase;color:#fff;line-height:1.05}
@@ -37,6 +37,8 @@
   #statsRow{display:flex;gap:8px;justify-content:center;margin-top:9px;flex-wrap:wrap}
   .stat{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:5px 13px;font-size:13px;font-weight:800}
   .stat span{color:#ffd84d}
+  .quitStat{background:rgba(255,90,90,.16);border-color:rgba(255,120,120,.38);color:#ffd0d0;pointer-events:auto}
+  .quitStat:hover{background:rgba(255,90,90,.32)}
   #timerWrap{height:8px;background:rgba(255,255,255,.15);border-radius:99px;margin-top:10px;overflow:hidden}
   #timerBar{height:100%;width:100%;background:linear-gradient(90deg,#2ee66b,#a6f750);border-radius:99px;transition:width .1s linear}
   #timerBar.low{background:linear-gradient(90deg,#ff4757,#ff8b3d)}
@@ -59,7 +61,7 @@
   /* Kartu hasil */
   #resultCard{position:absolute;left:50%;transform:translateX(-50%);bottom:96px;z-index:1100;width:min(92vw,430px);
     background:linear-gradient(160deg,#08233f,#0b3d68);border:2px solid #ffd84d;border-radius:20px;padding:16px 18px;
-    text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.6);display:none}
+    text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.6);display:none;max-height:calc(100dvh - 250px);overflow-y:auto}
   #resultCard h3{font-size:22px;color:#ffd84d;letter-spacing:.5px}
   #resultCard p{font-size:14px;color:#cfe9ff;margin-top:5px;line-height:1.45}
   #resultCard .big{font-size:19px;font-weight:900;color:#fff}
@@ -79,22 +81,36 @@
   .leaflet-control-zoom a{background:#08233f!important;color:#fff!important;border-color:rgba(255,255,255,.2)!important}
 
   /* ---------- LAYAR AWAL & AKHIR ---------- */
-  .overlay{position:absolute;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;
-    background:radial-gradient(1000px 600px at 50% -10%,#14508c 0%,#08233f 55%,#04101f 100%)}
+  .overlay{position:absolute;inset:0;z-index:2000;display:flex;justify-content:center;padding:16px;
+    background:radial-gradient(1000px 600px at 50% -10%,#14508c 0%,#08233f 55%,#04101f 100%);overflow-y:auto;-webkit-overflow-scrolling:touch}
   .overlay.hidden{display:none}
-  .card{width:min(94vw,560px);text-align:center;animation:pop .35s ease}
+  .card{width:min(94vw,620px);text-align:center;animation:pop .35s ease;margin:auto}
   @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
   .globe{font-size:72px;animation:bounce 1.6s ease-in-out infinite;display:inline-block}
   @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
   h1{font-size:clamp(30px,7vw,46px);font-weight:900;letter-spacing:1px;line-height:1.08;margin:8px 0 6px;
     background:linear-gradient(90deg,#7dd3fc,#fff,#ffd84d);-webkit-background-clip:text;background-clip:text;color:transparent}
   .subtitle{color:#a8d4f5;font-size:15px;line-height:1.5;margin-bottom:18px}
-  .modeTitle{font-size:13px;font-weight:900;letter-spacing:2px;color:#8fd0ff;margin-bottom:9px}
-  #modeBtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:20px}
-  .modeBtn{background:rgba(255,255,255,.08);color:#dbeafe;border:2px solid rgba(255,255,255,.18);border-radius:999px;
-    padding:10px 18px;font-size:14px;font-weight:800;transition:all .15s}
-  .modeBtn:hover{background:rgba(255,255,255,.18)}
-  .modeBtn.active{background:linear-gradient(135deg,#ffb020,#ff7b1c);color:#231300;border-color:#ffb020;box-shadow:0 6px 18px rgba(255,140,0,.4)}
+  .modeTitle{font-size:13px;font-weight:900;letter-spacing:2px;color:#8fd0ff;margin-bottom:10px}
+  #modeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-width:540px;margin:0 auto 14px}
+  .modeCard{position:relative;display:flex;align-items:center;gap:10px;text-align:left;padding:11px 13px;
+    background:rgba(255,255,255,.07);color:#dbeafe;border:2px solid rgba(255,255,255,.16);border-radius:16px;transition:all .15s}
+  .modeCard:hover{background:rgba(255,255,255,.16);transform:translateY(-1px)}
+  .modeCard .mcEmoji{font-size:24px;line-height:1;flex-shrink:0}
+  .modeCard .mcMain{display:flex;flex-direction:column;min-width:0}
+  .modeCard .mcName{font-size:14px;font-weight:900;color:#fff;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .modeCard .mcCount{font-size:11px;font-weight:700;color:#8fd0ff;margin-top:1px}
+  .modeCard .mcBest{display:none;font-size:10.5px;font-weight:800;color:#ffd84d;margin-top:2px}
+  .modeCard.hasBest .mcBest{display:block}
+  .modeCard .mcCheck{position:absolute;top:7px;right:9px;display:none;font-size:14px;font-weight:900}
+  .modeCard.active{background:linear-gradient(135deg,#ffb020,#ff7b1c);border-color:#ffd84d;box-shadow:0 6px 18px rgba(255,140,0,.4)}
+  .modeCard.active .mcName,.modeCard.active .mcBest{color:#231300}
+  .modeCard.active .mcCount{color:#5b3a00}
+  .modeCard.active .mcCheck{display:block}
+  .modeCard[data-mode="dunia"]{grid-column:1/-1;padding:13px 16px}
+  .modeCard[data-mode="dunia"] .mcEmoji{font-size:30px}
+  #lobbySummary{font-size:12.5px;font-weight:700;color:#a8d4f5;margin:0 0 14px}
+  #lobbySummary b{color:#ffd84d}
   .bigBtn{background:linear-gradient(135deg,#ffb020,#ff7b1c);color:#231300;font-size:21px;font-weight:900;letter-spacing:1.5px;
     padding:17px 52px;border-radius:999px;box-shadow:0 12px 30px rgba(255,140,0,.5);transition:transform .12s}
   .bigBtn:hover{transform:scale(1.06)}
@@ -103,6 +119,10 @@
     padding:11px 22px;font-size:14px;font-weight:800;margin-top:14px;transition:all .15s;display:none}
   .installBtn:hover{background:rgba(255,255,255,.18)}
   .installHint{margin-top:10px;font-size:12px;color:#8fd0ff;line-height:1.6;display:none}
+  .endBtns{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .lobbyBtn{background:rgba(255,255,255,.09);color:#dbeafe;border:2px solid rgba(255,255,255,.22);border-radius:999px;
+    padding:12px 26px;font-size:14px;font-weight:800;transition:all .15s}
+  .lobbyBtn:hover{background:rgba(255,255,255,.18)}
   .howto{margin-top:20px;font-size:13px;color:#9fc7e8;line-height:1.7}
   .howto b{color:#ffd84d}
   .finalStats{display:flex;gap:10px;justify-content:center;margin:16px 0 6px;flex-wrap:wrap}
@@ -119,6 +139,7 @@
     #lockBtn{font-size:16px;padding:14px 28px;width:min(92vw,380px)}
     #resultCard{bottom:118px}
   }
+  @media (max-width:380px){ #modeGrid{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
@@ -139,6 +160,7 @@
       <div class="stat">🎮 Ronde <span id="roundTxt">1/15</span></div>
       <div class="stat">⭐ Skor <span id="scoreTxt">0</span></div>
       <div class="stat">📏 Jarak <span id="distTxt">—</span></div>
+      <button class="stat quitStat" id="quitBtn" title="Keluar ke lobby">🏠 Lobby</button>
     </div>
     <div id="timerWrap"><div id="timerBar"></div></div>
     <div id="timerText">⏱️ 30 detik</div>
@@ -165,15 +187,9 @@
     <div class="globe">🌍</div>
     <h1>DIMANA NEGARA<br>INI?</h1>
     <p class="subtitle">Lihat benderanya, tebak letaknya di peta dunia!<br><b style="color:#ffd84d"><span id="totalCountries">198</span> negara di dunia — tidak ada yang mengulang!</b><br>Makin dekat tebakanmu, makin besar skormu. 🏆</p>
-    <div class="modeTitle">— PILIH MODE MAIN —</div>
-    <div id="modeBtns">
-      <button class="modeBtn active" data-mode="dunia">🌍 MODE DUNIA</button>
-      <button class="modeBtn" data-mode="asia">🌏 ASIA</button>
-      <button class="modeBtn" data-mode="eropa">🌍 EROPA</button>
-      <button class="modeBtn" data-mode="amerika">🌎 AMERIKA</button>
-      <button class="modeBtn" data-mode="afrika">🌍 AFRIKA</button>
-      <button class="modeBtn" data-mode="oceania">🏝️ OCEANIA</button>
-    </div>
+    <div class="modeTitle">— PILIH BENUA ATAU SELURUH DUNIA —</div>
+    <div id="modeGrid"></div>
+    <div id="lobbySummary">Mode terpilih: <b>🌍 Seluruh Dunia</b></div>
     <button class="bigBtn" id="startBtn">▶ MULAI MAIN</button>
     <button class="installBtn" id="installBtn">📲 INSTALL KE HP / WINDOWS</button>
     <p class="installHint" id="installHint"></p>
@@ -197,7 +213,10 @@
     <div id="rankText">Master Peta 🗺️</div>
     <div id="rankSub">Luar biasa!</div>
     <div id="historyList"></div>
-    <button class="bigBtn" id="againBtn">🔄 MAIN LAGI</button>
+    <div class="endBtns">
+      <button class="bigBtn" id="againBtn">🔄 MAIN LAGI</button>
+      <button class="lobbyBtn" id="lobbyBtn">🏠 KEMBALI KE LOBBY</button>
+    </div>
   </div>
 </div>
 
@@ -433,8 +452,65 @@ let mode = "dunia";
 let questions = [], roundIndex = 0, score = 0;
 let current = null, guessLatLng = null, phase = "idle"; // idle | playing | revealed
 let centerPin = false; // true = pin dipasang lewat SPASI, ikut mengikuti titik tengah peta
-let timerId = null, timeLeft = ROUND_TIME;
+let timerId = null, timeLeft = ROUND_TIME, deadline = 0;
 let results = [];
+
+/* ================= LOBBY ================= */
+const MODES = [
+  {id:"dunia",   emoji:"🌍", name:"Seluruh Dunia"},
+  {id:"asia",    emoji:"🌏", name:"Asia"},
+  {id:"eropa",   emoji:"🌍", name:"Eropa"},
+  {id:"amerika", emoji:"🌎", name:"Amerika"},
+  {id:"afrika",  emoji:"🌍", name:"Afrika"},
+  {id:"oceania", emoji:"🏝️", name:"Oceania"}
+];
+const BEST_KEY = "dimana-negara-best-";
+
+function getBest(m){
+  try { return parseInt(localStorage.getItem(BEST_KEY + m) || "0", 10) || 0; }
+  catch(e){ return 0; }
+}
+function setBest(m, v){
+  try { localStorage.setItem(BEST_KEY + m, String(v)); } catch(e){}
+}
+function countFor(m){
+  return COUNTRIES.filter(c => m === "dunia" || c.benua === m).length;
+}
+function modeInfo(m){ return MODES.find(x => x.id === m) || MODES[0]; }
+function buildLobby(){
+  const grid = document.getElementById("modeGrid");
+  if(!grid) return;
+  grid.innerHTML = MODES.map(m => {
+    const n = countFor(m.id), best = getBest(m.id);
+    return '<button class="modeCard' + (m.id === mode ? ' active' : '') + (best ? ' hasBest' : '') + '" data-mode="' + m.id + '">' +
+      '<span class="mcCheck">✓</span>' +
+      '<span class="mcEmoji">' + m.emoji + '</span>' +
+      '<span class="mcMain">' +
+        '<span class="mcName">' + m.name + '</span>' +
+        '<span class="mcCount">' + n + ' negara</span>' +
+        '<span class="mcBest">🏆 Rekor: ' + best.toLocaleString("id-ID") + '</span>' +
+      '</span>' +
+    '</button>';
+  }).join("");
+  grid.querySelectorAll(".modeCard").forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectMode(btn.dataset.mode);
+      btn.blur(); // biar SPASI berikutnya langsung mulai main, bukan klik ulang kartu
+    });
+  });
+  updateLobbySummary();
+}
+function selectMode(m){
+  mode = m;
+  document.querySelectorAll(".modeCard").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
+  updateLobbySummary();
+  if(map && phase === "idle") fitModeBounds(true);
+}
+function updateLobbySummary(){
+  const m = modeInfo(mode);
+  document.getElementById("lobbySummary").innerHTML =
+    "Mode terpilih: <b>" + m.emoji + " " + m.name + "</b> · " + countFor(mode) + " negara · " + TOTAL_ROUND + " ronde";
+}
 
 /* ================= PETA ================= */
 function initMap(){
@@ -509,11 +585,16 @@ function scoreFor(km){
 }
 function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 function buildQuestions(){
-  let pool = COUNTRIES.filter(c => mode==="dunia" || c.benua===mode);
-  let qs=[];
+  const pool = COUNTRIES.filter(c => mode === "dunia" || c.benua === mode);
+  if(!pool.length) return [];
+  const qs = [];
+  // Ambil tanpa pengulangan selama stok negara mencukupi (semua mode >= 15 negara).
   while(qs.length < TOTAL_ROUND){
-    shuffle(pool);
-    for(const c of pool){ if(qs.length<TOTAL_ROUND) qs.push(c); }
+    const batch = shuffle(pool.slice());
+    for(const c of batch){
+      if(qs.length >= TOTAL_ROUND) break;
+      qs.push(c);
+    }
   }
   return qs;
 }
@@ -523,14 +604,27 @@ function flagTag(code){ return '<img class="inlineFlag" src="https://flagcdn.com
 /* ================= GAME FLOW ================= */
 function startGame(){
   questions = buildQuestions();
+  if(!questions.length) return;
   roundIndex = 0; score = 0; results = [];
   document.getElementById("startScreen").classList.add("hidden");
   document.getElementById("endScreen").classList.add("hidden");
   document.getElementById("hud").style.display = "block";
   document.getElementById("bottomPanel").style.display = "flex";
-  fitModeBounds(true);
   setTimeout(()=>map && map.invalidateSize(), 150);
   startRound();
+}
+function backToLobby(){
+  clearInterval(timerId); timerId = null;
+  phase = "idle";
+  clearGuessLayers();
+  document.getElementById("hud").style.display = "none";
+  document.getElementById("bottomPanel").style.display = "none";
+  document.getElementById("resultCard").style.display = "none";
+  document.getElementById("endScreen").classList.add("hidden");
+  document.getElementById("startScreen").classList.remove("hidden");
+  document.getElementById("lockBtn").disabled = true;
+  buildLobby();
+  fitModeBounds(true);
 }
 function fitModeBounds(animate){
   if(!map) return;
@@ -540,7 +634,7 @@ function fitModeBounds(animate){
   else map.fitBounds(cfg.b);
 }
 function clearGuessLayers(){
-  [guessMarker,answerMarker,line].forEach(m=>{ if(m) map.removeLayer(m); });
+  [guessMarker,answerMarker,line].forEach(m=>{ if(m && map) map.removeLayer(m); });
   guessMarker=answerMarker=line=null; guessLatLng=null; centerPin=false;
 }
 function startRound(){
@@ -558,7 +652,7 @@ function startRound(){
   fi.alt = "Bendera "+current.name;
   document.getElementById("countryName").textContent = current.name.toUpperCase();
   document.getElementById("countryHint").textContent =
-    mode==="dunia" ? "Di mana letak negara ini? Klik di peta! 👇" : "Klik di peta dalam mode "+mode+"! 👇";
+    mode==="dunia" ? "Di mana letak negara ini? Klik di peta! 👇" : "Cari di benua "+modeInfo(mode).name+"! Klik di peta 👇";
   updateHud();
   document.getElementById("distTxt").textContent = "—";
   fitModeBounds(true);
@@ -573,13 +667,34 @@ function updateHud(){
 function startTimer(){
   clearInterval(timerId);
   timeLeft = ROUND_TIME;
+  deadline = Date.now() + ROUND_TIME * 1000;
   drawTimer();
-  timerId = setInterval(()=>{
-    timeLeft -= 0.1;
-    if(timeLeft <= 0){ timeLeft = 0; drawTimer(); clearInterval(timerId); onTimeout(); return; }
-    drawTimer();
-  },100);
+  timerId = setInterval(tickTimer, 100);
 }
+function tickTimer(){
+  if(phase !== "playing"){ clearInterval(timerId); timerId = null; return; }
+  // Berbasis waktu nyata: tidak melar saat browser lambat / banyak tab.
+  timeLeft = Math.max(0, (deadline - Date.now()) / 1000);
+  drawTimer();
+  if(timeLeft <= 0){
+    clearInterval(timerId); timerId = null;
+    onTimeout();
+  }
+}
+function pauseTimer(){
+  if(phase !== "playing" || timerId === null) return;
+  clearInterval(timerId); timerId = null;
+  timeLeft = Math.max(0, (deadline - Date.now()) / 1000);
+  drawTimer();
+}
+function resumeTimer(){
+  if(phase !== "playing" || timerId !== null) return;
+  deadline = Date.now() + timeLeft * 1000;
+  timerId = setInterval(tickTimer, 100);
+}
+document.addEventListener("visibilitychange", function(){
+  if(document.hidden) pauseTimer(); else resumeTimer();
+});
 function drawTimer(){
   const pct = Math.max(0,(timeLeft/ROUND_TIME)*100);
   const bar = document.getElementById("timerBar");
@@ -596,7 +711,7 @@ function onTimeout(){
 }
 function lockAnswer(){
   if(phase!=="playing" || !guessLatLng) return;
-  clearInterval(timerId);
+  clearInterval(timerId); timerId = null;
   reveal(true);
 }
 function reveal(hasGuess){
@@ -640,7 +755,7 @@ function reveal(hasGuess){
   nb.textContent = (roundIndex+1 >= TOTAL_ROUND) ? "LIHAT HASIL AKHIR 🏆" : "RONDE BERIKUTNYA ➜";
 }
 function nextRound(){
-  clearInterval(timerId);
+  clearInterval(timerId); timerId = null;
   roundIndex++;
   if(roundIndex >= TOTAL_ROUND) showEnd(); else startRound();
 }
@@ -656,11 +771,15 @@ function showEnd(){
   else if(score>=2500){ rank="Butuh Jalan-Jalan 😅"; sub="Sering-sering lihat peta dunia ya!"; }
   else { rank="Tukang Nyasar 😵‍💫"; sub="Yuk keliling dunia dulu pakai peta!"; }
 
+  const prevBest = getBest(mode);
+  const newRecord = score > prevBest;
+  if(newRecord) setBest(mode, score);
+
   document.getElementById("finalScore").textContent = score.toLocaleString("id-ID");
   document.getElementById("finalAvg").textContent = avg!==null ? fmtKm(avg) : "—";
   document.getElementById("finalNear").textContent = nearest!==null ? fmtKm(nearest) : "—";
   document.getElementById("rankText").textContent = rank;
-  document.getElementById("rankSub").textContent = sub;
+  document.getElementById("rankSub").textContent = (newRecord ? "🏆 REKOR BARU! " : "") + sub;
   document.getElementById("historyList").innerHTML = results.map((r,i)=>
     "<div><span>"+(i+1)+". "+flagTag(r.code)+" <b>"+r.name+"</b></span><span>"+(r.km!==null?fmtKm(r.km):"—")+" &bull; +"+r.pts+"⭐</span></div>"
   ).join("");
@@ -716,23 +835,27 @@ function handleSpaceKey(e){
 window.addEventListener("keydown", handleSpaceKey);
 
 /* ================= EVENT ================= */
-document.querySelectorAll(".modeBtn").forEach(btn=>{
-  btn.addEventListener("click",()=>{
-    document.querySelectorAll(".modeBtn").forEach(b=>b.classList.remove("active"));
-    btn.classList.add("active");
-    mode = btn.dataset.mode;
-    btn.blur(); // biar SPASI berikutnya langsung mulai main, bukan klik ulang tombol mode
-    if(map && phase==="idle") fitModeBounds(true);
-  });
-});
 document.getElementById("startBtn").addEventListener("click", startGame);
 document.getElementById("againBtn").addEventListener("click", startGame);
+document.getElementById("lobbyBtn").addEventListener("click", backToLobby);
+document.getElementById("quitBtn").addEventListener("click", function(){
+  if(confirm("Keluar ke lobby? Permainan ini akan dihentikan.")) backToLobby();
+});
 document.getElementById("lockBtn").addEventListener("click", lockAnswer);
 document.getElementById("nextBtn").addEventListener("click", nextRound);
+
+window.addEventListener("keydown", function(e){
+  if(e.key !== "Escape") return;
+  if(phase === "playing" || phase === "revealed"){
+    if(confirm("Keluar ke lobby? Permainan ini akan dihentikan.")) backToLobby();
+  }
+});
 
 window.addEventListener("load", function(){
   document.getElementById("totalCountries").textContent = COUNTRIES.length;
   initMap();
+  fitModeBounds(false);
+  buildLobby();
   setTimeout(()=>map.invalidateSize(), 300);
 });
 
