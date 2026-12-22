@@ -2,8 +2,17 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Dimana Negara Ini? — Game Tebak Peta</title>
+<meta name="description" content="Game tebak lokasi negara di peta dunia: lihat bendera, taruh pin, makin dekat makin tinggi skormu.">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#08233f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dimana Negara Ini?">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -15,7 +24,7 @@
   button:disabled{opacity:.45;cursor:not-allowed}
 
   /* ---------- HUD ATAS ---------- */
-  #hud{position:absolute;top:0;left:0;right:0;z-index:1000;pointer-events:none;padding:10px 10px 0}
+  #hud{position:absolute;top:0;left:0;right:0;z-index:1000;pointer-events:none;padding:10px 10px 0;padding-top:calc(10px + env(safe-area-inset-top))}
   #flagPanel{background:linear-gradient(135deg,rgba(6,24,43,.96),rgba(10,52,94,.96));border:1px solid rgba(96,180,255,.45);
     border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:10px 14px 12px;max-width:640px;margin:0 auto;pointer-events:auto}
   #flagRow{display:flex;align-items:center;justify-content:center;gap:12px}
@@ -35,7 +44,7 @@
   #timerText.low{color:#ff7b7b}
 
   /* ---------- PANEL BAWAH ---------- */
-  #bottomPanel{position:absolute;left:0;right:0;bottom:0;z-index:1000;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+  #bottomPanel{position:absolute;left:0;right:0;bottom:0;z-index:1000;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
   #instruction{background:rgba(6,24,43,.92);border:1px solid rgba(96,180,255,.4);border-radius:14px;padding:9px 16px;
     font-size:14px;font-weight:700;text-align:center;max-width:560px;pointer-events:auto;box-shadow:0 8px 24px rgba(0,0,0,.45)}
   #instruction b{color:#ffd84d}
@@ -90,6 +99,10 @@
     padding:17px 52px;border-radius:999px;box-shadow:0 12px 30px rgba(255,140,0,.5);transition:transform .12s}
   .bigBtn:hover{transform:scale(1.06)}
   .bigBtn:active{transform:scale(.96)}
+  .installBtn{background:rgba(255,255,255,.08);color:#dbeafe;border:2px solid rgba(255,255,255,.22);border-radius:999px;
+    padding:11px 22px;font-size:14px;font-weight:800;margin-top:14px;transition:all .15s;display:none}
+  .installBtn:hover{background:rgba(255,255,255,.18)}
+  .installHint{margin-top:10px;font-size:12px;color:#8fd0ff;line-height:1.6;display:none}
   .howto{margin-top:20px;font-size:13px;color:#9fc7e8;line-height:1.7}
   .howto b{color:#ffd84d}
   .finalStats{display:flex;gap:10px;justify-content:center;margin:16px 0 6px;flex-wrap:wrap}
@@ -162,6 +175,8 @@
       <button class="modeBtn" data-mode="oceania">🏝️ OCEANIA</button>
     </div>
     <button class="bigBtn" id="startBtn">▶ MULAI MAIN</button>
+    <button class="installBtn" id="installBtn">📲 INSTALL KE HP / WINDOWS</button>
+    <p class="installHint" id="installHint"></p>
     <p class="howto">⏱️ 15 ronde &bull; 30 detik per ronde<br>
     🎯 &lt;100 km = <b>1000 poin</b> &bull; &lt;500 km = <b>800</b> &bull; &lt;1500 km = <b>500</b><br>
     ⌨️ Tanpa mouse? Tekan <b>SPASI</b> buat pin di tengah peta, geser pakai <b>panah</b>, tekan <b>SPASI</b> lagi buat menjawab!<br>
@@ -720,6 +735,60 @@ window.addEventListener("load", function(){
   initMap();
   setTimeout(()=>map.invalidateSize(), 300);
 });
+
+/* ================= PWA: INSTALL & OFFLINE ================= */
+(function(){
+  // Service worker (offline) — hanya di http/https, bukan file://
+  if("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("./sw.js").catch(function(){});
+    });
+  }
+
+  var installBtn = document.getElementById("installBtn");
+  var installHint = document.getElementById("installHint");
+  var deferredPrompt = null;
+  var ua = navigator.userAgent;
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+              (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+  var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+                   window.navigator.standalone === true;
+
+  function showHint(text){
+    if(!installHint) return;
+    installHint.textContent = text;
+    installHint.style.display = "block";
+  }
+
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    deferredPrompt = e;
+    if(installBtn && !standalone) installBtn.style.display = "inline-block";
+  });
+  window.addEventListener("appinstalled", function(){
+    deferredPrompt = null;
+    if(installBtn) installBtn.style.display = "none";
+    if(installHint) installHint.style.display = "none";
+  });
+
+  if(isIOS && !standalone && installBtn) installBtn.style.display = "inline-block";
+
+  if(installBtn){
+    installBtn.addEventListener("click", function(){
+      if(deferredPrompt){
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function(){
+          deferredPrompt = null;
+          installBtn.style.display = "none";
+        });
+      } else if(isIOS){
+        showHint("Di iPhone/iPad: buka di Safari → tombol Share (⬆️) → “Add to Home Screen”.");
+      } else {
+        showHint("Buka menu browser → “Install app” / “Tambahkan ke layar utama”.");
+      }
+    });
+  }
+})();
 </script>
 </body>
 </html>
