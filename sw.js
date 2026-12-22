@@ -2,7 +2,7 @@
    - App shell (HTML, ikon, Leaflet) di-cache saat install -> bisa dibuka offline
    - Tile peta, bendera, dan aset CDN lain di-cache saat dipakai (cache-first)
    - Naikkan VERSION kalau app shell berubah besar. */
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE_PREFIX = "dimana-negara-";
 const APP_CACHE = CACHE_PREFIX + "app-" + VERSION;
 const RUNTIME_CACHE = CACHE_PREFIX + "runtime-" + VERSION;
